@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local config and query outputs
+query_cli/config.json
+outputs/
+c-query-cli-runs/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~

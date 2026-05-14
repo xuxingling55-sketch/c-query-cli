@@ -1,0 +1,5 @@
+pymysql
+pyhive
+thrift
+sasl
+thrift-sasl

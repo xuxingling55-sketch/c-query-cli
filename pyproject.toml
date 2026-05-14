@@ -1,0 +1,18 @@
+[project]
+name = "c-query-cli"
+version = "0.1.0"
+description = "C-end natural-language BI query CLI"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+warehouse = ["pymysql", "pyhive", "thrift", "sasl", "thrift-sasl"]
+
+[project.scripts]
+c-query-cli = "query_cli.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["query_cli*"]
+
+[tool.setuptools.package-data]
+query_cli = ["scenarios/**/*.sql", "knowledge/**/*.md", "config.template.json"]
