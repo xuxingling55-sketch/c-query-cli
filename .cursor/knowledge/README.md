@@ -8,6 +8,7 @@
 .cursor/knowledge/
 ├── SPEC.md
 ├── README.md
+├── business-terms.md
 ├── table-relations.md
 ├── sql-patterns.md
 ├── glossary/
@@ -30,6 +31,7 @@ query_cli/scenarios/
 
 | 模块 | 文件 | 回答什么问题 |
 |---|---|---|
+| 业务术语 | `business-terms.md` | 业务同事常说的注册、活跃、订单、LTV、GMV、转化分别是什么 |
 | 业务知识字典 | `glossary/【C端取数】_query_cli.md` | 核心指标是什么、怎么算、用哪些表 |
 | 表间关联关系 | `table-relations.md` | 注册、渠道、活跃、订单之间怎么 JOIN |
 | 标准 SQL 参考库 | `sql-patterns.md` | 当前 CLI 内置哪些高频场景，模板在哪里 |
@@ -39,6 +41,7 @@ query_cli/scenarios/
 
 ## 单一事实源
 
+- 业务术语入口以 `business-terms.md` 为准，详细计算方式引用 `glossary/【C端取数】_query_cli.md`。
 - 可执行 SQL 模板以 `query_cli/scenarios/*.sql` 为准。
 - 场景注册、标题、指标、维度和校验说明以 `query_cli/scenarios/__init__.py` 为准。
 - SQL 与查询引擎规范以 `docs/sql-engine-standards.md` 和 `.cursor/rules/sql-standards.mdc` 为准。

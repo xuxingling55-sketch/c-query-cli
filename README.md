@@ -16,6 +16,7 @@
 ```text
 .cursor/knowledge/              # AI 可读的知识库索引层
 ├── SPEC.md
+├── business-terms.md           # 业务术语入口
 ├── README.md
 ├── table-relations.md
 ├── sql-patterns.md
@@ -97,6 +98,7 @@ c-query-cli ask "帮我查 2024年1月 注册用户的 LTV" --dry-run
 - Agent 使用文档：`docs/agent-usage-guide.md`
 - 飞书机器人提示词：`docs/feishu-bot-prompt.md`
 - 知识库索引：`.cursor/knowledge/README.md`
+- 业务术语：`.cursor/knowledge/business-terms.md`
 - 随包知识包：`query_cli/knowledge/README.md`
 
 ## 测试

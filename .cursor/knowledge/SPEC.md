@@ -13,6 +13,7 @@
 
 | 信息类型 | 放置位置 |
 |---|---|
+| 业务同事常用术语、易混概念 | `business-terms.md` |
 | 指标定义、计算方式、表来源 | `glossary/【C端取数】_query_cli.md` |
 | 表和表之间的 JOIN 关系 | `table-relations.md` |
 | 场景模板索引 | `sql-patterns.md` |
