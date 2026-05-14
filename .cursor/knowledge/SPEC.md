@@ -15,6 +15,7 @@
 |---|---|
 | 业务同事常用术语、易混概念 | `business-terms.md` |
 | 指标定义、计算方式、表来源 | `glossary/【C端取数】_query_cli.md` |
+| 表粒度、字段 COMMENT、枚举值、常用筛选条件 | `【C端取数】/ddl/*.sql` |
 | 表和表之间的 JOIN 关系 | `table-relations.md` |
 | 场景模板索引 | `sql-patterns.md` |
 | 自然语言取数流程、澄清机制、执行链路 | `business-context/【C端取数】_query_cli.md` |
@@ -27,8 +28,9 @@
 1. 在 `query_cli/scenarios/` 新增 SQL 模板，参数使用 `${start_day}`、`${end_day}`、`${limit}`。
 2. 在 `query_cli/scenarios/__init__.py` 登记场景名称、标题、指标、维度和校验说明。
 3. 在 `tests/test_query_cli.py` 覆盖 SQL 渲染和规范校验。
-4. 如新增指标或表关系，同步更新 `glossary/` 或 `table-relations.md`。
-5. 运行 `python3 -m unittest tests/test_query_cli.py`。
+4. 如新增依赖表，把完整 DDL 放入 `【C端取数】/ddl/` 并更新 `【C端取数】/ddl/README.md`。
+5. 如新增指标或表关系，同步更新 `glossary/` 或 `table-relations.md`。
+6. 运行 `python3 -m unittest tests/test_query_cli.py`。
 
 ## SQL 基础要求
 

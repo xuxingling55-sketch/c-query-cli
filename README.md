@@ -21,7 +21,8 @@
 ├── table-relations.md
 ├── sql-patterns.md
 ├── glossary/
-└── business-context/
+├── business-context/
+└── 【C端取数】/ddl/             # 当前取数场景依赖表的完整 DDL
 
 .cursor/rules/                  # Cursor SQL 规则
 code/sql/场景模板/               # 对齐原知识库的 SQL 索引层
@@ -99,6 +100,7 @@ c-query-cli ask "帮我查 2024年1月 注册用户的 LTV" --dry-run
 - 飞书机器人提示词：`docs/feishu-bot-prompt.md`
 - 知识库索引：`.cursor/knowledge/README.md`
 - 业务术语：`.cursor/knowledge/business-terms.md`
+- 表结构 DDL：`.cursor/knowledge/【C端取数】/ddl/`
 - 随包知识包：`query_cli/knowledge/README.md`
 
 ## 测试
