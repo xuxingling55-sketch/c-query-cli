@@ -44,6 +44,15 @@
 
 4. 不要把账号密码写入聊天、文档、Git、SQL 或 metadata。
 
+SQL 与引擎规范：
+1. 项目内置规范见 docs/sql-engine-standards.md。
+2. SQL 必须先说明口径，再生成可执行 SQL 和校验方法。
+3. SQL 必须包含明确的时间或分区过滤，支持 dt、p_date、pt、day、paid_time_sk 等字段。
+4. SQL 使用 JOIN 时必须显式写明 JOIN 类型和 ON 条件。
+5. SQL 必须带 LIMIT，默认 LIMIT 10000，且不允许超过 10000。
+6. 真实查库优先使用 StarRocks；超过 15 分钟后记录原因并切换到 SparkSQL。
+7. 切换到 SparkSQL 的 SQL 前必须带 -- Engine: Spark 注释。
+
 自然语言取数流程：
 1. 当业务同事提出注册、渠道、活跃、订单、LTV、GMV、转化相关问题时，先 dry-run：
    c-query-cli ask "<用户原问题>" --dry-run
@@ -112,7 +121,7 @@
 - dws.topic_order_detail 是子订单粒度；订单量必须 count(distinct order_id)，不能 count(*)。
 - 正价条件以场景 SQL 中的 original_amount >= 39 或明确正价条件为准。
 - 业务 GMV 归属统一使用 business_gmv_attribution。
-- 默认 SQL 带 LIMIT 10000，可按需要通过 --limit 调整。
+- 默认 SQL 带 LIMIT 10000；--limit 只能调小或用于采样，不能超过 10000。
 
 SQL 与运行产物：
 1. 如果只需要把某段 SQL 留痕，不执行：

@@ -6,10 +6,13 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from query_cli.config_loader import load_config
+from query_cli.engines import QueryResult, QueryTimeout
 from query_cli.intent_parser import ClarificationNeeded, parse_question
 from query_cli.exporter import export_csv
+from query_cli.runner import run_query
 from query_cli.warehouse_config import build_query_config, load_env, write_env
 from query_cli.run_artifacts import create_run_artifacts
 from query_cli.scenarios import get_scenario, list_scenarios
@@ -40,6 +43,15 @@ class QueryCliTest(unittest.TestCase):
     def test_validate_sql_rejects_missing_limit(self):
         with self.assertRaisesRegex(ValueError, "LIMIT"):
             validate_sql("SELECT * FROM dws.topic_order_detail WHERE paid_time_sk >= 20240101")
+
+    def test_validate_sql_rejects_limit_above_standard_cap(self):
+        with self.assertRaisesRegex(ValueError, "LIMIT 不能超过 10000"):
+            validate_sql("SELECT * FROM dws.topic_order_detail WHERE day BETWEEN 20240101 AND 20240131 LIMIT 10001")
+
+    def test_validate_sql_accepts_common_partition_fields(self):
+        validate_sql("SELECT * FROM some_table WHERE dt BETWEEN 20240101 AND 20240131 LIMIT 10000")
+        validate_sql("SELECT * FROM some_table WHERE p_date BETWEEN 20240101 AND 20240131 LIMIT 10000")
+        validate_sql("SELECT * FROM some_table WHERE pt = 20240101 LIMIT 10000")
 
     def test_all_scenarios_render_valid_sql(self):
         for scenario_name in list_scenarios():
@@ -225,6 +237,34 @@ class QueryCliTest(unittest.TestCase):
             metadata = json.loads(Path(artifacts["metadata_file"]).read_text(encoding="utf-8"))
             self.assertEqual(metadata["query"], "测试查询")
             self.assertFalse(metadata["execute"])
+
+    def test_run_query_records_starrocks_timeout_and_falls_back_to_spark(self):
+        captured_sql = {}
+
+        class TimeoutStarRocks:
+            def __init__(self, config):
+                self.config = config
+
+        class FallbackSpark:
+            def __init__(self, config):
+                self.config = config
+
+            def execute(self, sql):
+                captured_sql["sql"] = sql
+                return QueryResult(columns=["cnt"], rows=[{"cnt": 1}], engine="sparksql")
+
+        def raise_timeout(engine, sql, timeout_seconds):
+            raise QueryTimeout(f"StarRocks 查询超过 {timeout_seconds} 秒，准备切换引擎")
+
+        config = {"starrocks": {}, "sparksql": {}}
+        with patch("query_cli.runner.StarRocksEngine", TimeoutStarRocks), patch(
+            "query_cli.runner.SparkSqlEngine", FallbackSpark
+        ), patch("query_cli.runner.execute_with_timeout", raise_timeout):
+            result = run_query("select 1", config, timeout_seconds=900)
+
+        self.assertEqual(result.engine, "sparksql")
+        self.assertTrue(captured_sql["sql"].startswith("-- Engine: Spark"))
+        self.assertIn("StarRocks 查询超过 900 秒", "\n".join(result.notices))
 
     def test_doctor_cli_prints_status(self):
         with TemporaryDirectory() as tmp_dir:

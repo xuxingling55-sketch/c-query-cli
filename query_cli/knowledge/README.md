@@ -17,7 +17,10 @@
 - `dws.topic_order_detail` 是子订单粒度，订单量必须使用 `count(distinct order_id)`。
 - 正价订单优先使用 `original_amount >= 39` 或场景 SQL 中明确的正价条件。
 - 业务 GMV 归属统一使用 `business_gmv_attribution`。
-- SQL 默认追加 `LIMIT 10000`，可通过 CLI 的 `--limit` 调整。
+- SQL 默认追加 `LIMIT 10000`；`--limit` 只能调小或用于采样，不能超过 `10000`。
+- SQL 必须包含明确的时间或分区过滤，支持 `dt`、`p_date`、`pt`、`day`、`paid_time_sk` 等字段。
+- SQL 使用 `JOIN` 时必须显式写明 `JOIN` 类型和 `ON` 条件。
+- 真实查库优先使用 `StarRocks`；超过 15 分钟后记录原因并切换到 `SparkSQL`。
 
 ## 场景与表依赖
 
@@ -37,6 +40,8 @@
 | 全公司 GMV | `company-gmv-month` | `dws.topic_order_detail` |
 
 完整 DDL 以仓库知识库中的 DDL 文件为准；CLI 场景 SQL 位于 `query_cli/scenarios/`。
+
+完整 SQL 与查询引擎规范见 `docs/sql-engine-standards.md`。
 
 ## 自然语言使用示例
 

@@ -13,7 +13,16 @@ def run_query(
     starrocks = StarRocksEngine(config["starrocks"])  # type: ignore[arg-type]
     try:
         return execute_with_timeout(starrocks, sql, timeout_seconds)
-    except QueryTimeout:
+    except QueryTimeout as exc:
         spark_sql = "-- Engine: Spark\n" + sql
         sparksql = SparkSqlEngine(config["sparksql"])  # type: ignore[arg-type]
-        return sparksql.execute(spark_sql)
+        result = sparksql.execute(spark_sql)
+        return QueryResult(
+            columns=result.columns,
+            rows=result.rows,
+            engine=result.engine,
+            notices=[
+                str(exc),
+                "已按查询引擎切换工作流从 StarRocks 切换到 SparkSQL。",
+            ],
+        )

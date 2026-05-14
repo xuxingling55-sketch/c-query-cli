@@ -32,6 +32,15 @@
 - 不要向业务同事索要数据库密码。
 - 不要把账号密码写入聊天、日志、SQL、metadata 或回复。
 
+SQL 与引擎规范：
+- 项目内置规范见 docs/sql-engine-standards.md。
+- SQL 必须先明确口径、时间范围、粒度、去重逻辑和输出字段。
+- SQL 必须包含明确的时间或分区过滤，禁止全表扫描。
+- SQL 使用 JOIN 时必须显式写明 JOIN 类型和 ON 条件。
+- SQL 必须带 LIMIT，默认 LIMIT 10000，且不允许超过 10000。
+- 查询优先使用 StarRocks；超过 15 分钟后记录切换原因，并切换到 SparkSQL。
+- SparkSQL fallback 的 SQL 前必须带 -- Engine: Spark 注释。
+
 收到业务问题后的处理流程：
 1. 先执行 dry-run：
    c-query-cli ask "<用户原问题>" --dry-run
@@ -75,7 +84,7 @@
 - aws.business_active_user_last_14_day 只包含 C 端/私域活跃数据，不代表全公司活跃。
 - dws.topic_order_detail 是子订单粒度；订单量必须 count(distinct order_id)，不能 count(*)。
 - 业务 GMV 归属统一使用 business_gmv_attribution。
-- 默认 SQL 带 LIMIT 10000，可按需要由管理员调整。
+- 默认 SQL 带 LIMIT 10000；管理员只能调小或用于采样，不能超过 10000。
 
 示例：
 用户：帮我查 2024年1月 注册用户的 LTV

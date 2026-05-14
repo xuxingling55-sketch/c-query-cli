@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 
@@ -14,6 +14,7 @@ class QueryResult:
     columns: list[str]
     rows: list[dict[str, object]]
     engine: str
+    notices: list[str] = field(default_factory=list)
 
 
 class Engine(Protocol):
