@@ -1,0 +1,40 @@
+---
+description: C端 query_cli SQL 书写规范：口径确认、分区过滤、显式 JOIN、LIMIT 10000、StarRocks/SparkSQL 切换
+globs: "**/*.sql,**/sql/**/*.md,**/scenarios/**/*.sql"
+alwaysApply: false
+---
+
+# C端 query_cli SQL 书写规范
+
+## 口径先行
+
+执行查询前必须明确：
+
+- 统计对象：表、字段、用户或订单粒度。
+- 时间范围：`start_day` / `end_day`，必须来自用户输入。
+- 聚合粒度：按日、月、渠道、端口、商品类目或用户。
+- 去重逻辑：`COUNT(DISTINCT ...)` 或 `GROUP BY` 规则。
+- 输出字段：维度字段和指标字段。
+
+## SQL 强约束
+
+- 必须包含明确的时间或分区过滤，支持 `dt`、`p_date`、`pt`、`day`、`paid_time_sk` 等字段。
+- 禁止全表扫描。
+- 使用 `JOIN` 时必须写明 `INNER JOIN`、`LEFT JOIN` 等类型，并提供 `ON` 条件。
+- 模板参数使用 `${start_day}`、`${end_day}`、`${limit}`，不要硬编码业务查询日期。
+- 必须包含 `LIMIT`，默认 `LIMIT 10000`，且不能超过 `10000`。
+- 对可能为 NULL 的字段使用 `IFNULL`、`COALESCE` 或场景认可的处理方式。
+
+## C端业务红线
+
+- `aws.business_active_user_last_14_day` 只代表 C 端/私域活跃。
+- `dws.topic_order_detail` 是子订单粒度，订单量必须使用 `COUNT(DISTINCT order_id)`。
+- 业务 GMV 归属统一使用 `business_gmv_attribution`。
+- 商品 2.0 类目和策略组商品类目不可混用。
+
+## 查询引擎工作流
+
+- 真实查库优先使用 `StarRocks`。
+- `StarRocks` 超过 15 分钟后记录超时原因，并切换到 `SparkSQL`。
+- SparkSQL fallback 的 SQL 前必须标注 `-- Engine: Spark`。
+- 不允许把真实账号密码写入 Git、文档、SQL、metadata 或聊天记录。
